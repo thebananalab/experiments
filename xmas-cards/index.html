@@ -62,7 +62,8 @@ function shake(dx,dy){const m=Math.hypot(dx,dy);if(m<4)return;energy=Math.min(10
 for(const p of P){p.vx+=dx*(.08+Math.random()*.12);p.vy+=dy*(.08+Math.random()*.12)-m*.05;p.va+=(Math.random()-.5)*m*.0025}
 for(const s of snow){s.vx+=dx*.1*Math.random()+(Math.random()-.5)*m*.15;s.vy+=dy*.1*Math.random()+(Math.random()-.5)*m*.15}}
 function step(){t+=1/60;energy*=.975;if(sayT>0)sayT--;
-if(sayT<=0||(energy>45&&!shout)){shout=energy>45;const L=shout?['¡Wiii!','¡Otra vez!','¡Estoy volando!','¡Qué mareo más bonito!']:calm>50?['Te echo de menos','Qué suerte tenerte','Un abrazo enorme','Te quiero mucho']:['Pensé en ti','¡Baila conmigo!','Hoy brillo','Guárdame turrón','¡Qué ilusión verte!'];
+if(!shaken)sayT=0; // sin bocadillos hasta que la agiten
+else if(sayT<=0||(energy>45&&!shout)){shout=energy>45;const L=shout?['¡Wiii!','¡Otra vez!','¡Estoy volando!','¡Qué mareo más bonito!']:calm>50?['Te echo de menos','Qué suerte tenerte','Un abrazo enorme','Te quiero mucho']:['Pensé en ti','¡Baila conmigo!','Hoy brillo','Guárdame turrón','¡Qué ilusión verte!'];
 say=L[Math.random()*L.length|0];who=Math.random()*N|0;sayT=shout?90:170}
 if(shaken&&energy<6)calm++;const hug=calm>50;msgA+=((hug?1:0)-msgA)*.04;
 P.slice(0,N).forEach((p,i)=>{const home=lay()[1][i],tx=CX+home[0],ty=home[1];
