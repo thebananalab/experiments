@@ -154,7 +154,7 @@ g.strokeStyle=K;g.lineWidth=6;g.beginPath();g.arc(CX,CY,R,0,7);g.stroke();g.stro
 g.beginPath();g.moveTo(165,855);g.quadraticCurveTo(360,962,555,855);g.lineTo(595,975);g.lineTo(125,975);g.closePath();ink(RD,6);poly([142,928,578,928,586,952,134,952],GR);
 }
 if(sayT>0&&sayT<(shout?90:120))bubble();
-g.drawImage(grain,0,0);g.fillStyle=K;if(rec){g.font='700 20px system-ui';g.textAlign='center';const x='Crea la tuya gratis: '+URL_P.slice(8,-1),w=Math.min(704,g.measureText(x).width+28);g.beginPath();g.roundRect(CX-w/2,1243,w,32,16);g.fillStyle='#fff';g.fill();g.fillStyle=K;g.fillText(x,CX,1266,w-20)}if(msgA>.02)card($('msg').value.trim()||(N>1?DEF:'Si pudiera meter esta Navidad en un sitio, te metería a ti aquí.'));
+g.drawImage(grain,0,0);g.fillStyle=K;if(msgA>.02)card($('msg').value.trim()||(N>1?DEF:'Si pudiera meter esta Navidad en un sitio, te metería a ti aquí.'));
 else if(!rec&&!shaken){g.globalAlpha=.55;g.font='26px system-ui';g.fillText('agítame',CX,scene?1140:1030);g.globalAlpha=1}}
 let rec=null,recT=0;
 let prev=0,due=0;
