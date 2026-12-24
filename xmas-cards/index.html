@@ -25,7 +25,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <textarea id="msg" rows="1" maxlength="160" placeholder="Tu mensaje (opcional)"></textarea>
 <div class="row" id="rm"><span>Canción</span><button data-v="0" aria-pressed="true">Jingle Bells</button><button data-v="1">We Wish You</button><button data-v="2">Deck the Halls</button><button data-v="3">Pop</button><button data-v="4">Sin música (ritmo pop 2000)</button></div>
 <button class="s" id="snd">🔈 Poner música</button>
-<button class="s" id="rec">🎬 Guardar como vídeo</button>
+<button id="rec">💌 Crear mi postal</button>
+<button id="send" hidden>📲 Enviar por WhatsApp</button>
+<button class="s" id="save" hidden>⬇️ Guardar vídeo</button>
 <small id="st">Tus fotos no salen del móvil.</small>
 </div>
 <div id="crop">
@@ -121,6 +123,7 @@ function bubble(){const p=P[who%N],sc=lay()[0],hx=p.x,hy=p.y-95*sc;g.font='800 3
 const x=Math.max(30,Math.min(W-30-w,hx-w/2+(hx<CX?30:-30))),y=Math.max(222,hy-75*sc-h-22),tx=Math.max(x+28,Math.min(x+w-28,hx));
 g.beginPath();g.roundRect(x,y,w,h,29);ink('#fff');g.beginPath();g.moveTo(tx-14,y+h-3);g.lineTo(hx+(tx-hx)*.3,y+h+24);g.lineTo(tx+14,y+h-3);g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(tx-13,y+h-6,26,5);
 g.fillStyle=K;g.textAlign='center';g.fillText(say,x+w/2,y+39)}
+const URL_P='https://thebananalab.github.io/experiments/xmas-cards/';let video=null;
 function draw(){for(const[x,y,w,h,col]of[[0,0,200,250,SK],[200,0,320,250,RD],[520,0,200,250,HP],[0,250,180,420,HP],[180,250,360,420,DG],[540,250,180,420,RD],[0,670,250,330,RD],[250,670,470,330,HP],[0,1000,720,280,SK]]){g.fillStyle=col;g.fillRect(x,y,w,h)}
 if(scene==1)land();if(scene==2)house();g.textAlign='center';g.beginPath();g.roundRect(50,50,620,160,24);ink(SK);g.fillStyle=K;const to=$('to').value.trim();g.font="68px 'DM Serif Display',Georgia,serif";if(to){g.fillText('¡Feliz Navidad,',CX,120,580);g.fillText(to+'!',CX,185,580)}else g.fillText('¡Feliz Navidad!',CX,153,580);
 for(const[x,y,r]of[[60,265,26],[655,262,34],[55,940,30],[668,905,22]])star(x,y,r*(1+Math.sin(t*3+x)*.15),'#fff');
@@ -132,7 +135,7 @@ g.strokeStyle=K;g.lineWidth=6;g.beginPath();g.arc(CX,CY,R,0,7);g.stroke();g.stro
 g.beginPath();g.moveTo(165,855);g.quadraticCurveTo(360,962,555,855);g.lineTo(595,975);g.lineTo(125,975);g.closePath();ink(RD,6);poly([142,928,578,928,586,952,134,952],GR);
 }
 if(sayT>0&&sayT<(shout?90:120))bubble();
-g.drawImage(grain,0,0);g.fillStyle=K;if(msgA>.02)card($('msg').value.trim()||(N>1?DEF:'Si pudiera meter esta Navidad en un sitio, te metería a ti aquí.'));
+g.drawImage(grain,0,0);g.fillStyle=K;if(rec){g.font='700 22px system-ui';g.textAlign='center';const x='Haz la tuya: '+URL_P.slice(8,-1),w=g.measureText(x).width+28;g.beginPath();g.roundRect(CX-w/2,1243,w,32,16);g.fillStyle='#fff';g.fill();g.fillStyle=K;g.fillText(x,CX,1266)}if(msgA>.02)card($('msg').value.trim()||(N>1?DEF:'Si pudiera meter esta Navidad en un sitio, te metería a ti aquí.'));
 else if(!rec&&!shaken){g.globalAlpha=.55;g.font='26px system-ui';g.fillText('agítame',CX,scene?1140:1030);g.globalAlpha=1}}
 let rec=null,recT=0;
 function loop(){if(rec){recT++;if(!moved&&recT>90&&recT<270&&recT%9==0){const s=recT%18?1:-1;shake(s*110,(Math.random()-.5)*90)}if(recT>780)rec.stop()}step();draw();requestAnimationFrame(loop)}loop();
@@ -165,13 +168,19 @@ P.forEach((p,i)=>{const h=LAY[4][1][i];if(h){p.x=CX+h[0];p.y=h[1]}});
 const grow=()=>{const m=$('msg');m.style.height='auto';m.style.height=m.scrollHeight+4+'px'};$('msg').oninput=grow;
 $('snd').onclick=()=>music(!timer);
 let dl=null;window.claude?.use?.('downloads').then(d=>dl=d);
-$('rec').onclick=()=>{if(rec)return;if(!window.MediaRecorder||!c.captureStream){$('st').textContent='Este navegador no puede grabar. Usa la grabación de pantalla del móvil.';return}
+$('rec').onclick=()=>{if(rec)return;$('send').hidden=$('save').hidden=true;if(!window.MediaRecorder||!c.captureStream){$('st').textContent='Este navegador no puede grabar. Usa la grabación de pantalla del móvil.';return}
 music(true);const s=c.captureStream(30);dest.stream.getAudioTracks().forEach(a=>s.addTrack(a));
 const type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),bits=[];
 shaken=false;calm=0;msgA=0;energy=0;recT=0;moved=false;rec=new MediaRecorder(s,type?{mimeType:type}:{});rec.ondataavailable=e=>bits.push(e.data);
-rec.onstop=async()=>{rec=null;music(false);const ext=type?.includes('mp4')?'mp4':'webm',blob=new Blob(bits,{type:type||'video/webm'}),name='mi-bola-de-nieve.'+ext;
-try{if(dl)await dl.save({filename:name,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}$('st').textContent='Vídeo listo.'}catch(e){$('st').textContent='No se pudo guardar. Usa la grabación de pantalla del móvil.'}};
+rec.onstop=()=>{rec=null;music(false);const ext=type?.includes('mp4')?'mp4':'webm',mime=ext=='mp4'?'video/mp4':'video/webm';
+video=new File([new Blob(bits,{type:mime})],'mi-postal-navidad.'+ext,{type:mime});
+const can=!!navigator.canShare?.({files:[video]});$('send').hidden=!can;$('save').hidden=false;
+$('st').textContent=can?'¡Lista! Envíala.':'¡Lista! Guárdala y mándala por WhatsApp con el enlace.'};
 rec.start();$('st').textContent='Grabando 13 segundos, no cierres esta pantalla…'};
+const TXT_WA='Te he metido en mi bola ❄️ Haz la tuya: '+URL_P;
+$('send').onclick=async()=>{navigator.clipboard?.writeText(TXT_WA).catch(()=>{});$('st').textContent='Si el enlace no sale en el chat, pégalo: ya está copiado.';
+try{await navigator.share({files:[video],text:TXT_WA})}catch(e){if(e.name!='AbortError')$('st').textContent='No se pudo compartir. Usa «Guardar vídeo».'}};
+$('save').onclick=async()=>{try{if(dl)await dl.save({filename:video.name,data:video});else{const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download=video.name;a.click()}$('st').textContent='Vídeo guardado.'}catch(e){$('st').textContent='No se pudo guardar. Usa la grabación de pantalla del móvil.'}};
 const cc=$('cc'),k=cc.getContext('2d');let img,off=[0,0],slot=0,drag=null,paso=0;
 function paint(){const sc=560/Math.min(img.width,img.height)*$('z').value,w=img.width*sc,h=img.height*sc;k.clearRect(0,0,560,560);k.drawImage(img,280-w/2+off[0],280-h/2+off[1],w,h)}
 function guide(){paint();k.save();k.fillStyle='rgba(0,0,0,.68)';k.beginPath();k.rect(0,0,560,560);k.moveTo(547,280);k.arc(280,280,267,0,Math.PI*2);k.fill('evenodd');
