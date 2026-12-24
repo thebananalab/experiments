@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6efe2;color:#1a1a1a;font:16px system-ui,sans-serif;text-align:center;padding:10px}
-#c{width:100%;max-width:min(420px,42vh);aspect-ratio:9/16;border-radius:20px;touch-action:none;cursor:grab;display:block;margin:0 auto}
+#c{width:100%;max-width:min(420px,42vh);aspect-ratio:9/16;border-radius:20px;touch-action:pan-y;cursor:grab;display:block;margin:0 auto}
 .p{max-width:420px;margin:10px auto;display:flex;flex-direction:column;gap:8px}
 button,label.b{font:700 16px system-ui;border:0;border-radius:999px;padding:13px;background:#ff5a1f;color:#1a1a1a;cursor:pointer}
 button.s,label.b.s{background:#dcc6ff}input[type=text]{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid #1a1a1a}
@@ -19,6 +19,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 button.link{background:none;padding:4px;text-decoration:underline;font-weight:500}
 #done{position:fixed;inset:0;z-index:1;background:#f6efe2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;overflow:auto}
 #done b{font:28px 'DM Serif Display',Georgia,serif}#pv{height:34vh;aspect-ratio:9/16;border-radius:16px}#dst{max-width:300px}
+#rc{position:fixed;inset:0;z-index:3;background:rgba(26,26,26,.35);display:none;align-items:flex-end;justify-content:center;padding:14px;touch-action:none}
+#rc div{width:100%;max-width:360px;background:#f6efe2;border:2px solid #1a1a1a;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px}#rc b{font:22px 'DM Serif Display',Georgia,serif}#rc p{margin:0;line-height:1.3}#pr{width:100%;accent-color:#ff5a1f}
 </style></head><body>
 <canvas id="c" width="720" height="1280" aria-label="Bola de nieve: arrastra para agitar"></canvas>
 <div class="p">
@@ -41,8 +43,11 @@ button.link{background:none;padding:4px;text-decoration:underline;font-weight:50
 </div>
 <div id="done" role="dialog" aria-modal="true" aria-label="Tu postal está lista">
 <b>¡Tu postal está lista!</b><video id="pv" muted loop autoplay playsinline></video>
-<div class="step" style="display:flex"><button id="send">📲 Compartir en WhatsApp</button><button id="ig">📸 Compartir en Stories</button><small id="ight">En Instagram elige «Historia», añade el sticker «Enlace» y pega: el enlace ya estará copiado.</small><button id="save" class="s">⬇️ Guardar vídeo</button><button id="back" class="link">Volver</button></div>
+<div class="step" style="display:flex"><button id="send">📲 Compartir en WhatsApp</button><button id="ig">📸 Compartir en Stories</button><small id="ight">En Instagram elige «Historia», añade el sticker «Enlace» y pega: el enlace ya estará copiado.</small><button id="save" class="s">⬇️ Guardar vídeo</button><button id="back" class="link">✏️ Cambiar mensaje (mismas caras)</button></div>
 <small id="dst" role="status"></small>
+</div>
+<div id="rc" role="alertdialog" aria-modal="true" aria-label="Grabando tu postal">
+<div><b>🎬 Grabando tu postal…</b><p>Estamos haciendo un vídeo de 13 segundos: la bola se agita sola y al final sale tu mensaje. No cierres ni cambies de app.</p><progress id="pr" max="780" value="0"></progress><button id="stop" class="link">Cancelar</button></div>
 </div>
 <div id="crop">
 <small id="ct"></small><b id="st1" style="font-size:20px"></b><small id="st2"></small>
@@ -152,7 +157,9 @@ if(sayT>0&&sayT<(shout?90:120))bubble();
 g.drawImage(grain,0,0);g.fillStyle=K;if(rec){g.font='700 20px system-ui';g.textAlign='center';const x='Crea la tuya gratis: '+URL_P.slice(8,-1),w=Math.min(704,g.measureText(x).width+28);g.beginPath();g.roundRect(CX-w/2,1243,w,32,16);g.fillStyle='#fff';g.fill();g.fillStyle=K;g.fillText(x,CX,1266,w-20)}if(msgA>.02)card($('msg').value.trim()||(N>1?DEF:'Si pudiera meter esta Navidad en un sitio, te metería a ti aquí.'));
 else if(!rec&&!shaken){g.globalAlpha=.55;g.font='26px system-ui';g.fillText('agítame',CX,scene?1140:1030);g.globalAlpha=1}}
 let rec=null,recT=0;
-function loop(){if(rec){recT++;if(!moved&&recT>90&&recT<270&&recT%9==0){const s=recT%18?1:-1;shake(s*110,(Math.random()-.5)*90)}if(recT>780)rec.stop()}step();draw();requestAnimationFrame(loop)}loop();
+let prev=0,due=0;
+function tick(){if(rec){recT++;$('pr').value=recT;if(!moved&&recT>90&&recT<270&&recT%9==0){const s=recT%18?1:-1;shake(s*110,(Math.random()-.5)*90)}if(recT==780)rec.stop()}step()}
+function loop(now){due=Math.min(50,due+(prev?now-prev:16.7));prev=now;let n=0;while(due>=16){tick();due=Math.max(0,due-16.67);n++}if(n)draw();requestAnimationFrame(loop)}tick();draw();requestAnimationFrame(loop);
 let moved=false,acc=null,asked=false;
 function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;if(acc){const dx=a.x-acc[0],dy=a.y-acc[1],dz=a.z-acc[2];if(Math.hypot(dx,dy,dz)>9){moved=true;const f=v=>Math.max(-110,Math.min(110,v*6));shake(f(dx),f(-dy+dz))}}acc=[a.x,a.y,a.z]}
 addEventListener('devicemotion',onMotion);
@@ -185,16 +192,25 @@ let dl=null;window.claude?.use?.('downloads').then(d=>dl=d);
 $('rec').onclick=()=>{if(rec)return;$('again').hidden=true;scrollTo(0,0);if(!window.MediaRecorder||!c.captureStream){$('st').textContent='Este navegador no puede grabar. Usa la grabación de pantalla del móvil.';return}
 music(true);const s=c.captureStream(30);dest.stream.getAudioTracks().forEach(a=>s.addTrack(a));
 const type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),bits=[];
-shaken=false;calm=0;msgA=0;energy=0;recT=0;moved=false;rec=new MediaRecorder(s,type?{mimeType:type}:{});rec.ondataavailable=e=>bits.push(e.data);
-rec.onstop=()=>{rec=null;music(false);const ext=type?.includes('mp4')?'mp4':'webm',mime=ext=='mp4'?'video/mp4':'video/webm';
+place();recT=0;moved=false;cancelled=false;document.activeElement?.blur();rec=new MediaRecorder(s,type?{mimeType:type}:{});rec.ondataavailable=e=>bits.push(e.data);
+rec.onstop=()=>{rec=null;music(false);$('rc').style.display='none';document.body.style.overflow='';if(cancelled){$('st').textContent='Grabación cancelada.';return}const ext=type?.includes('mp4')?'mp4':'webm',mime=ext=='mp4'?'video/mp4':'video/webm';
 video=new File([new Blob(bits,{type:mime})],'mi-postal-navidad.'+ext,{type:mime});
 const can=!!navigator.canShare?.({files:[video]});$('send').hidden=$('ig').hidden=$('ight').hidden=!can;$('again').hidden=false;$('st').textContent='';
 $('dst').textContent=can?'':'Aquí no se puede compartir directo: guarda el vídeo y mándalo por WhatsApp.';URL.revokeObjectURL($('pv').src);$('pv').src=URL.createObjectURL(video);openDone()};
 
-rec.start();$('st').textContent='Grabando 13 segundos, no cierres esta pantalla…'};
+rec.start();$('rc').style.display='flex';document.body.style.overflow='hidden';$('st').textContent='Grabando 13 segundos, no cierres esta pantalla…'};
 const TXT_WA='¡Feliz Navidad! ❄️ Si quieres crear tu postal gratis, haz clic aquí 👉 '+URL_P;
-function openDone(){$('done').style.display='flex';$('pv').play?.()?.catch(()=>{})}
-$('again').onclick=openDone;$('back').onclick=()=>{$('done').style.display='none';$('pv').pause()};
+let cancelled=false;$('stop').onclick=()=>{cancelled=true;rec?.stop()};
+function closeDone(){$('done').style.display='none';$('pv').pause()}
+addEventListener('popstate',closeDone);
+function openDone(){try{if(!history.state?.done)history.pushState({done:1},'')}catch(e){}$('done').style.display='flex';$('pv').play?.()?.catch(()=>{})}
+$('again').onclick=openDone;$('back').onclick=()=>{closeDone();try{if(history.state?.done)history.back()}catch(e){}$('again').hidden=true;$('msg').focus({preventScroll:true});$('msg').scrollIntoView({block:'center'});$('st').textContent='Cambia el mensaje y vuelve a tocar «Crear mi postal».'};
+// si cambia algo, el video anterior ya no vale
+const stale=()=>{$('again').hidden=true;save_()};for(const id of['msg','to'])$(id).addEventListener('input',stale);for(const id of['rs','rn','rd','rm'])$(id).addEventListener('click',stale);
+// caras y textos se guardan en esta pestaña por si se recarga o se vuelve atras
+function save_(){try{sessionStorage.setItem('postal',JSON.stringify({f:mine?faces.map(f=>f.toDataURL()):null,kind,msg:$('msg').value,to:$('to').value}))}catch(e){}}
+function restore(){let d;try{d=JSON.parse(sessionStorage.getItem('postal'))}catch(e){}if(!d)return;$('msg').value=d.msg||'';$('to').value=d.to||'';grow();if(!d.f)return;mine=true;kind=d.kind;d.f.forEach((u,i)=>{const im=new Image();im.onload=()=>{const x=document.createElement('canvas');x.width=x.height=300;x.getContext('2d').drawImage(im,0,0);faces[i]=x};im.src=u})}
+let mine=false;restore();
 $('send').onclick=async()=>{navigator.clipboard?.writeText(TXT_WA).catch(()=>{});$('dst').textContent='Si el mensaje no sale en el chat, pégalo: ya está copiado.';
 try{await navigator.share({files:[video],text:TXT_WA})}catch(e){if(e.name!='AbortError')$('dst').textContent='No se pudo compartir. Usa «Guardar vídeo».'}};
 $('ig').onclick=async()=>{navigator.clipboard?.writeText(URL_P).catch(()=>{});$('dst').textContent='';
@@ -227,12 +243,12 @@ function go(v){paso=v;$('crop').style.display='flex';for(let i=0;i<3;i++)$('s'+i
 $('ct').textContent=one?'Cambiar la foto de esta persona':'Persona '+(slot+1)+' de '+N;$('st1').textContent='Paso '+(v+1)+' de 3 · '+TXT[v][0];$('st2').textContent=TXT[v][1];
 cc.style.display=v?'block':'none';$('end').textContent=one?'Cancelar':slot?'Ya está, terminar':'Cerrar';if(v==1)guide();if(v==2)paint()}
 // si faltan fotos, las caras ya metidas se repiten
-function close(){if(!one&&slot)for(let i=slot;i<6;i++){faces[i]=faces[i%slot];kind[i]=kind[i%slot]}$('crop').style.display='none'}
+function close(){if(!one&&slot)for(let i=slot;i<6;i++){faces[i]=faces[i%slot];kind[i]=kind[i%slot]}if(mine)save_();$('crop').style.display='none'}
 $('open').onclick=()=>{one=false;slot=0;go(0)};$('end').onclick=close;$('nx').onclick=()=>go(2);$('bk').onclick=()=>go(1);
 $('f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.onload=()=>{img=i;off=[0,0];$('z').value=1.3;go(1)};i.onerror=()=>{go(0);$('st2').textContent='No pude abrir esa foto. Prueba con JPG o PNG.'};i.src=URL.createObjectURL(f)};
 $('z').oninput=guide;
 cc.onpointerdown=e=>{drag=[e.clientX,e.clientY];cc.setPointerCapture(e.pointerId)};cc.onpointerup=()=>drag=null;
 cc.onpointermove=e=>{if(!drag||paso!=1)return;off[0]+=(e.clientX-drag[0])*2;off[1]+=(e.clientY-drag[1])*2;drag=[e.clientX,e.clientY];guide()};
-const put=v=>{paint();const x=document.createElement('canvas');x.width=x.height=300;x.getContext('2d').drawImage(cc,0,0,300,300);kind[slot]=v;faces[slot]=x;$('again').hidden=true;if(!one&&++slot<N)go(0);else{if(!one)slot=N;close()}};
+const put=v=>{paint();const x=document.createElement('canvas');x.width=x.height=300;x.getContext('2d').drawImage(cc,0,0,300,300);kind[slot]=v;faces[slot]=x;mine=true;$('again').hidden=true;if(!one&&++slot<N)go(0);else{if(!one)slot=N;close()}};
 $('ok').onclick=()=>put(0);$('ok2').onclick=()=>put(1);
 </script></body></html>
