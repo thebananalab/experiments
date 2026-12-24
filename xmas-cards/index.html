@@ -18,7 +18,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #tc{width:300px;max-width:100%}#tt{font:28px 'DM Serif Display',Georgia,serif}#tp{margin:0;max-width:300px;min-height:5.2em;line-height:1.3}
 button.link{background:none;padding:4px;text-decoration:underline;font-weight:500}
 #done{position:fixed;inset:0;z-index:1;background:#f6efe2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;overflow:auto}
-#done b{font:28px 'DM Serif Display',Georgia,serif}#pv{height:44vh;aspect-ratio:9/16;border-radius:16px}#dst{max-width:300px}
+#done b{font:28px 'DM Serif Display',Georgia,serif}#pv{height:34vh;aspect-ratio:9/16;border-radius:16px}#dst{max-width:300px}
 </style></head><body>
 <canvas id="c" width="720" height="1280" aria-label="Bola de nieve: arrastra para agitar"></canvas>
 <div class="p">
@@ -41,7 +41,7 @@ button.link{background:none;padding:4px;text-decoration:underline;font-weight:50
 </div>
 <div id="done" role="dialog" aria-modal="true" aria-label="Tu postal está lista">
 <b>¡Tu postal está lista!</b><video id="pv" muted loop autoplay playsinline></video>
-<div class="step" style="display:flex"><button id="send">📲 Compartir</button><button id="save" class="s">⬇️ Guardar vídeo</button><button id="back" class="link">Volver</button></div>
+<div class="step" style="display:flex"><button id="send">📲 Compartir en WhatsApp</button><button id="ig">📸 Compartir en Stories</button><small id="ight">En Instagram elige «Historia», añade el sticker «Enlace» y pega: el enlace ya estará copiado.</small><button id="save" class="s">⬇️ Guardar vídeo</button><button id="back" class="link">Volver</button></div>
 <small id="dst" role="status"></small>
 </div>
 <div id="crop">
@@ -188,7 +188,7 @@ const type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),
 shaken=false;calm=0;msgA=0;energy=0;recT=0;moved=false;rec=new MediaRecorder(s,type?{mimeType:type}:{});rec.ondataavailable=e=>bits.push(e.data);
 rec.onstop=()=>{rec=null;music(false);const ext=type?.includes('mp4')?'mp4':'webm',mime=ext=='mp4'?'video/mp4':'video/webm';
 video=new File([new Blob(bits,{type:mime})],'mi-postal-navidad.'+ext,{type:mime});
-const can=!!navigator.canShare?.({files:[video]});$('send').hidden=!can;$('again').hidden=false;$('st').textContent='';
+const can=!!navigator.canShare?.({files:[video]});$('send').hidden=$('ig').hidden=$('ight').hidden=!can;$('again').hidden=false;$('st').textContent='';
 $('dst').textContent=can?'':'Aquí no se puede compartir directo: guarda el vídeo y mándalo por WhatsApp.';URL.revokeObjectURL($('pv').src);$('pv').src=URL.createObjectURL(video);openDone()};
 
 rec.start();$('st').textContent='Grabando 13 segundos, no cierres esta pantalla…'};
@@ -197,6 +197,8 @@ function openDone(){$('done').style.display='flex';$('pv').play?.()?.catch(()=>{
 $('again').onclick=openDone;$('back').onclick=()=>{$('done').style.display='none';$('pv').pause()};
 $('send').onclick=async()=>{navigator.clipboard?.writeText(TXT_WA).catch(()=>{});$('dst').textContent='Si el mensaje no sale en el chat, pégalo: ya está copiado.';
 try{await navigator.share({files:[video],text:TXT_WA})}catch(e){if(e.name!='AbortError')$('dst').textContent='No se pudo compartir. Usa «Guardar vídeo».'}};
+$('ig').onclick=async()=>{navigator.clipboard?.writeText(URL_P).catch(()=>{});$('dst').textContent='';
+try{await navigator.share({files:[video]})}catch(e){if(e.name!='AbortError')$('dst').textContent='No se pudo compartir. Usa «Guardar vídeo».'}};
 $('save').onclick=async()=>{try{if(dl)await dl.save({filename:video.name,data:video});else{const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download=video.name;a.click()}$('dst').textContent='Vídeo guardado.'}catch(e){$('dst').textContent='No se pudo guardar. Usa la grabación de pantalla del móvil.'}};
 const tg=$('tc').getContext('2d');
 function who_(x,y,r,o={}){tg.save();tg.beginPath();tg.roundRect(x-80,y-95,160,190,18);tg.fillStyle=o.bg||'#a8a6ff';tg.fill();tg.clip();
@@ -209,7 +211,7 @@ function pill(y,t,col){tg.beginPath();tg.roundRect(90,y,420,74,37);tg.fillStyle=
 const TOUR=[['¡Te toca hacer tu postal!','Es una felicitación de Navidad animada: metes las caras de tu gente en una bola de nieve, bailan vestidas de árbol o regalo y la mandas con tu mensaje.',()=>{const f=()=>{if(ti||$('tour').style.display=='none')return;tg.clearRect(0,0,600,420);tg.drawImage(c,30,245,660,740,112,0,376,420);requestAnimationFrame(f)};f()}],
 ['Elige buenas fotos','Una persona por foto, de frente, cerca y con luz. Sin gafas de sol.',()=>{tg.save();tg.scale(.75,.75);[[62,{},1,'Así sí'],[24,{},0,'Muy lejos'],[62,{shades:1},0,'Con gafas'],[62,{dark:1},0,'Oscura']].forEach(([r,o,ok,l],i)=>{const x=100+i*200;who_(x,200,r,o);mark(x,330,ok,l)});tg.restore()}],
 ['Encaja cada cara','Mueve la foto hasta poner la boca sobre la línea amarilla. Luego elige árbol o regalo. ¿Quieres cambiar una? Tócala.',()=>{who_(300,120,70);tg.setLineDash([14,10]);tg.lineWidth=6;tg.strokeStyle='#fff';tg.beginPath();tg.arc(300,126,74,0,7);tg.stroke();tg.setLineDash([]);tg.strokeStyle='#ffd84d';tg.beginPath();tg.moveTo(245,150);tg.lineTo(355,150);tg.stroke();pill(250,'🎄 Árbol',  '#ff5a1f');pill(338,'🎁 Regalo','#ff5a1f')}],
-['Envía tu postal','Crea el vídeo (13 segundos) y mándalo por WhatsApp. Quien lo reciba podrá hacer la suya.',()=>{pill(90,'💌 Crear mi postal','#ff5a1f');pill(200,'📲 Compartir','#dcc6ff');tg.font='26px system-ui';tg.fillText('Agita el móvil para ver la nieve ❄️',300,340)}]];
+['Envía tu postal','Crea el vídeo (13 segundos) y compártelo por WhatsApp o en Stories. Quien lo reciba podrá hacer la suya.',()=>{pill(90,'💌 Crear mi postal','#ff5a1f');pill(200,'📲 WhatsApp o Stories','#dcc6ff');tg.font='26px system-ui';tg.fillText('Agita el móvil para ver la nieve ❄️',300,340)}]];
 let ti=0;
 function tour(i){ti=i;const[a,b,fn]=TOUR[i];$('tour').style.display='flex';$('tn').textContent=(i+1)+' de '+TOUR.length;$('tt').textContent=a;$('tp').textContent=b;tg.clearRect(0,0,600,420);fn();$('tnext').textContent=i<TOUR.length-1?'Siguiente':'Empezar'}
 function endTour(){$('tour').style.display='none';try{localStorage.setItem('tour','1')}catch(e){}}
