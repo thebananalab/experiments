@@ -14,12 +14,16 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #cc{width:280px;height:280px;touch-action:none;border-radius:16px}small{opacity:.75}
 .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.row span{width:100%;font-weight:700}.row button{padding:10px 16px;background:#fff;border:2px solid #1a1a1a}.row button[aria-pressed=true]{background:#1a1a1a;color:#fff}
 .step{width:280px;display:none;flex-direction:column;gap:10px}#crop b{max-width:300px}
+#tour{position:fixed;inset:0;z-index:2;background:#f6efe2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;overflow:auto}
+#tc{width:300px;max-width:100%}#tt{font:28px 'DM Serif Display',Georgia,serif}#tp{margin:0;max-width:300px;min-height:3.9em;line-height:1.3}
+button.link{background:none;padding:4px;text-decoration:underline;font-weight:500}
 </style></head><body>
 <canvas id="c" width="720" height="1280" aria-label="Bola de nieve: arrastra para agitar"></canvas>
 <div class="p">
 <div class="row" id="rs"><span>Escenario</span><button data-v="0" aria-pressed="true">Bola de nieve</button><button data-v="1">Paisaje nevado</button><button data-v="2">Casa navideña</button></div>
 <div class="row" id="rn"><span>¿Cuántos van dentro?</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4" aria-pressed="true">4</button><button data-v="5" hidden>5</button><button data-v="6" hidden>6</button></div>
 <div class="row" id="rd"><span>Coreografía</span><button data-v="0" aria-pressed="true">Boy band</button><button data-v="1">Saltos</button><button data-v="2">La ola</button><button data-v="4">Robot</button></div>
+<button id="help" class="link">¿Cómo va?</button>
 <button id="open">📸 Meter sus caras</button><input id="f" type="file" accept="image/*">
 <input id="to" type="text" maxlength="24" placeholder="¿Para quién es?">
 <textarea id="msg" rows="1" maxlength="160" placeholder="Tu mensaje (opcional)"></textarea>
@@ -29,6 +33,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <button id="send" hidden>📲 Enviar por WhatsApp</button>
 <button class="s" id="save" hidden>⬇️ Guardar vídeo</button>
 <small id="st">Tus fotos no salen del móvil.</small>
+</div>
+<div id="tour" role="dialog" aria-modal="true" aria-label="Cómo funciona">
+<small id="tn"></small><b id="tt"></b><canvas id="tc" width="600" height="420" aria-hidden="true"></canvas><p id="tp"></p>
+<div class="step" style="display:flex"><button id="tnext">Siguiente</button><button id="tskip" class="s">Saltar</button></div>
 </div>
 <div id="crop">
 <small id="ct"></small><b id="st1" style="font-size:20px"></b><small id="st2"></small>
@@ -181,6 +189,22 @@ const TXT_WA='Te he metido en mi bola ❄️ Haz la tuya: '+URL_P;
 $('send').onclick=async()=>{navigator.clipboard?.writeText(TXT_WA).catch(()=>{});$('st').textContent='Si el enlace no sale en el chat, pégalo: ya está copiado.';
 try{await navigator.share({files:[video],text:TXT_WA})}catch(e){if(e.name!='AbortError')$('st').textContent='No se pudo compartir. Usa «Guardar vídeo».'}};
 $('save').onclick=async()=>{try{if(dl)await dl.save({filename:video.name,data:video});else{const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download=video.name;a.click()}$('st').textContent='Vídeo guardado.'}catch(e){$('st').textContent='No se pudo guardar. Usa la grabación de pantalla del móvil.'}};
+const tg=$('tc').getContext('2d');
+function who_(x,y,r,o={}){tg.save();tg.beginPath();tg.roundRect(x-80,y-95,160,190,18);tg.fillStyle=o.bg||'#a8a6ff';tg.fill();tg.clip();
+tg.fillStyle='#3a2418';tg.beginPath();tg.arc(x,y-r*.15,r*1.08,0,7);tg.fill();tg.fillStyle='#f2c29b';tg.beginPath();tg.arc(x,y+r*.08,r*.92,0,7);tg.fill();
+tg.fillStyle=K;if(o.shades){tg.fillRect(x-r*.7,y-r*.2,r*1.4,r*.34)}else for(const d of[-1,1]){tg.beginPath();tg.arc(x+d*r*.32,y,r*.09,0,7);tg.fill()}
+tg.lineWidth=Math.max(2,r*.09);tg.strokeStyle=K;tg.beginPath();tg.arc(x,y+r*.32,r*.3,.3,2.85);tg.stroke();
+if(o.dark){tg.fillStyle='rgba(10,5,30,.72)';tg.fillRect(x-80,y-95,160,190)}tg.restore()}
+function mark(x,y,ok,label){tg.beginPath();tg.arc(x,y,22,0,7);tg.fillStyle=ok?'#12996b':'#ff3b00';tg.fill();tg.fillStyle='#fff';tg.font='800 28px system-ui';tg.textAlign='center';tg.fillText(ok?'✓':'✕',x,y+10);tg.fillStyle=K;tg.font='700 24px system-ui';tg.fillText(label,x,y+54)}
+function pill(y,t,col){tg.beginPath();tg.roundRect(90,y,420,74,37);tg.fillStyle=col;tg.fill();tg.fillStyle=K;tg.font='800 30px system-ui';tg.textAlign='center';tg.fillText(t,300,y+48)}
+const TOUR=[['Elige buenas fotos','Una persona por foto, de frente, cerca y con luz. Sin gafas de sol.',()=>{tg.save();tg.scale(.75,.75);[[62,{},1,'Así sí'],[24,{},0,'Muy lejos'],[62,{shades:1},0,'Con gafas'],[62,{dark:1},0,'Oscura']].forEach(([r,o,ok,l],i)=>{const x=100+i*200;who_(x,200,r,o);mark(x,330,ok,l)});tg.restore()}],
+['Encaja cada cara','Mueve la foto hasta poner la boca sobre la línea amarilla. Luego elige árbol o regalo.',()=>{who_(300,120,70);tg.setLineDash([14,10]);tg.lineWidth=6;tg.strokeStyle='#fff';tg.beginPath();tg.arc(300,126,74,0,7);tg.stroke();tg.setLineDash([]);tg.strokeStyle='#ffd84d';tg.beginPath();tg.moveTo(245,150);tg.lineTo(355,150);tg.stroke();pill(250,'🎄 Árbol',  '#ff5a1f');pill(338,'🎁 Regalo','#ff5a1f')}],
+['Envía tu postal','Crea el vídeo (13 segundos) y mándalo por WhatsApp. Quien lo reciba podrá hacer la suya.',()=>{pill(90,'💌 Crear mi postal','#ff5a1f');pill(200,'📲 Enviar por WhatsApp','#dcc6ff');tg.font='26px system-ui';tg.fillText('Agita el móvil para ver la nieve ❄️',300,340)}]];
+let ti=0;
+function tour(i){ti=i;const[a,b,fn]=TOUR[i];$('tour').style.display='flex';$('tn').textContent=(i+1)+' de 3';$('tt').textContent=a;$('tp').textContent=b;tg.clearRect(0,0,600,420);fn();$('tnext').textContent=i<2?'Siguiente':'Empezar'}
+function endTour(){$('tour').style.display='none';try{localStorage.setItem('tour','1')}catch(e){}}
+$('tnext').onclick=()=>ti<2?tour(ti+1):endTour();$('tskip').onclick=endTour;$('help').onclick=()=>tour(0);
+let seen=false;try{seen=!!localStorage.getItem('tour')}catch(e){}if(!seen)tour(0);
 const cc=$('cc'),k=cc.getContext('2d');let img,off=[0,0],slot=0,drag=null,paso=0;
 function paint(){const sc=560/Math.min(img.width,img.height)*$('z').value,w=img.width*sc,h=img.height*sc;k.clearRect(0,0,560,560);k.drawImage(img,280-w/2+off[0],280-h/2+off[1],w,h)}
 function guide(){paint();k.save();k.fillStyle='rgba(0,0,0,.68)';k.beginPath();k.rect(0,0,560,560);k.moveTo(547,280);k.arc(280,280,267,0,Math.PI*2);k.fill('evenodd');
